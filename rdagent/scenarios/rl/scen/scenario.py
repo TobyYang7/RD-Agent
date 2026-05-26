@@ -58,6 +58,17 @@ class RLPostTrainingScen(Scenario):
     @property
     def background(self) -> str:
         """Background information for LLM prompts"""
+        if self.grading_server_url:
+            evaluation_lines = f"""Grading Server: {self.grading_server_url}
+
+Goal: Improve model performance on {self.benchmark} through RL post-training.
+Submit trained model via POST {self.grading_server_url}/submit for evaluation."""
+        else:
+            evaluation_lines = f"""Grading Server: not configured
+
+Goal: Improve model performance on {self.benchmark} through RL post-training.
+Save the trained model to OUTPUT_DIR for external evaluation after the run."""
+
         bg = f"""RL Post-training Scenario
 
 Benchmark: {self.benchmark}
@@ -65,10 +76,7 @@ Base Model: {self.base_model}
 Model Path: {self.model_path}
 Data Path: {self.data_path}
 Output Dir: {self.output_dir}
-Grading Server: {self.grading_server_url}
-
-Goal: Improve model performance on {self.benchmark} through RL post-training.
-Submit trained model via POST {self.grading_server_url}/submit for evaluation.
+{evaluation_lines}
 """
         if self.task_description:
             bg += f"\n## Task Description\n{self.task_description}"

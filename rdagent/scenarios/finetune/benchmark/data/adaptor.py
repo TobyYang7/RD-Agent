@@ -39,8 +39,14 @@ BENCHMARK_CONFIG_DICT: Dict[str, BenchmarkConfig] = {
     "aime25": BenchmarkConfig(
         dataset="opencompass.configs.datasets.aime2025.aime2025_cascade_eval_gen_5e9f4f",
     ),
+    "aime2025": BenchmarkConfig(
+        dataset="opencompass.configs.datasets.aime2025.aime2025_cascade_eval_gen_5e9f4f",
+    ),
     "math": BenchmarkConfig(
         dataset="opencompass.configs.datasets.math.math_0shot_gen_393424",
+    ),
+    "gsm8k": BenchmarkConfig(
+        dataset="opencompass.configs.datasets.gsm8k.gsm8k_gen_1d7fe4",
     ),
     # General Knowledge Benchmarks
     "mmlu": BenchmarkConfig(

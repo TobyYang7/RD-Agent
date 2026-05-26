@@ -1,4 +1,6 @@
 import copyreg
+import hashlib
+import os
 from typing import Any, Literal, Optional, Type, TypedDict, Union, cast
 
 import numpy as np
@@ -79,12 +81,31 @@ class LiteLLMAPIBackend(APIBackend):
                 f"{LogColors.MAGENTA}Creating embedding{LogColors.END} for: {input_content_list}",
                 tag="debug_litellm_emb",
             )
-        response = embedding(
-            model=model_name,
-            input=input_content_list,
-        )
-        response_list = [data["embedding"] for data in response.data]
-        return response_list
+        try:
+            response = embedding(
+                model=model_name,
+                input=input_content_list,
+            )
+            response_list = [data["embedding"] for data in response.data]
+            return response_list
+        except Exception as exc:
+            if os.getenv("RDAGENT_ALLOW_FAKE_EMBEDDING", "0") != "1":
+                raise
+            logger.warning(f"Embedding request failed ({exc}); falling back to deterministic local embeddings")
+            return [self._local_fallback_embedding(text) for text in input_content_list]
+
+    @staticmethod
+    def _local_fallback_embedding(text: str, dim: int = 256) -> list[float]:
+        vec = np.zeros(dim, dtype=np.float32)
+        for token in text.split():
+            digest = hashlib.sha256(token.encode("utf-8")).digest()
+            idx = int.from_bytes(digest[:4], "big") % dim
+            sign = 1.0 if digest[4] % 2 == 0 else -1.0
+            vec[idx] += sign
+        norm = np.linalg.norm(vec)
+        if norm > 0:
+            vec /= norm
+        return vec.tolist()
 
     class CompleteKwargs(TypedDict):
         model: str

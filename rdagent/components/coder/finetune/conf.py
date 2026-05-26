@@ -18,9 +18,13 @@ from rdagent.utils.env import (
     BenchmarkDockerEnv,
     DockerEnv,
     Env,
+    FTLocalConf,
+    FTLocalEnv,
     FTCondaConf,
     FTCondaEnv,
     FTDockerEnv,
+    BenchmarkLocalConf,
+    BenchmarkLocalEnv,
 )
 
 
@@ -219,6 +223,11 @@ def get_ft_env(
         env = FTCondaEnv(conf=FTCondaConf())  # Auto-installs dependencies if env doesn't exist
         # Conda mode: no volume mounts needed, use local paths directly
         # extra_volumes are ignored in conda mode
+    elif conf.env_type == "local":
+        local_conf = FTLocalConf()
+        local_conf.running_timeout_period = running_timeout_period
+        local_conf.enable_cache = enable_cache
+        env = FTLocalEnv(conf=local_conf)
     else:
         raise ValueError(f"Unknown env type: {conf.env_type}")
 
@@ -358,6 +367,12 @@ def get_benchmark_env(
         conda_conf.extra_volumes = benchmark_volumes
         conda_conf.env_dict = env_dict
         env = BenchmarkCondaEnv(conf=conda_conf)  # Auto-installs dependencies if env doesn't exist
+    elif conf.env_type == "local":
+        local_conf = BenchmarkLocalConf()
+        local_conf.running_timeout_period = timeout
+        local_conf.extra_volumes = benchmark_volumes
+        local_conf.env_dict = env_dict
+        env = BenchmarkLocalEnv(conf=local_conf)
     else:
         raise ValueError(f"Unknown env type: {conf.env_type}")
 

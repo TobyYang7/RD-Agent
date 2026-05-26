@@ -972,6 +972,22 @@ class FTCondaEnv(LocalEnv[FTCondaConf]):
             print(f"[red]Failed to prepare LLaMA Factory conda env: {e}[/red]")
 
 
+class FTLocalConf(LocalConf):
+    """Local configuration for LLM fine-tuning environment."""
+
+    model_config = SettingsConfigDict(env_prefix="FT_LOCAL_")
+
+    default_entry: str = "llamafactory-cli version"
+    enable_cache: bool = False
+
+
+class FTLocalEnv(LocalEnv[FTLocalConf]):
+    """Local virtualenv-backed environment for LLM fine-tuning."""
+
+    def prepare(self) -> None:
+        return
+
+
 # ========== Benchmark (OpenCompass) Conda Environment ==========
 class BenchmarkCondaConf(CondaConf):
     """Conda configuration for OpenCompass benchmark evaluation."""
@@ -1004,6 +1020,23 @@ class BenchmarkCondaEnv(LocalEnv[BenchmarkCondaConf]):
                 self.conf._update_bin_path()
         except Exception as e:
             print(f"[red]Failed to prepare OpenCompass conda env: {e}[/red]")
+
+
+class BenchmarkLocalConf(LocalConf):
+    """Local configuration for OpenCompass benchmark evaluation."""
+
+    model_config = SettingsConfigDict(env_prefix="BENCHMARK_LOCAL_")
+
+    default_entry: str = "opencompass --help"
+    enable_cache: bool = False
+    env_dict: dict = {"COMPASS_DATA_CACHE": "./benchmarks/opencompass_data"}
+
+
+class BenchmarkLocalEnv(LocalEnv[BenchmarkLocalConf]):
+    """Local virtualenv-backed environment for OpenCompass benchmark evaluation."""
+
+    def prepare(self) -> None:
+        return
 
 
 class QlibDockerConf(DockerConf):

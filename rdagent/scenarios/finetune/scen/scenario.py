@@ -10,7 +10,7 @@ from rdagent.log import rdagent_logger as logger
 from rdagent.oai.llm_utils import APIBackend
 from rdagent.scenarios.data_science.scen import DataScienceScen
 from rdagent.scenarios.finetune.benchmark import get_benchmark_ranges, run_benchmark
-from rdagent.scenarios.finetune.datasets import prepare_all
+from rdagent.scenarios.finetune.datasets import DATASETS, prepare
 from rdagent.scenarios.finetune.experiment.workspace import FTWorkspace
 from rdagent.scenarios.finetune.scen.llama_factory_manager import LLaMAFactory_manager
 from rdagent.scenarios.finetune.scen.memory_estimator import MemoryEstimator
@@ -154,8 +154,13 @@ class LLMFinetuneScen(DataScienceScen):
             os.makedirs(ft_root, mode=0o777, exist_ok=True)
             logger.info(f"FT_FILE_PATH not exists, created FT_FILE_PATH directory: {ft_root}")
 
-        # Prepare all registered datasets
-        prepare_all()
+        # Prepare only the currently requested dataset when one is specified.
+        if self.dataset:
+            if self.dataset not in DATASETS:
+                raise ValueError(
+                    f"Dataset '{self.dataset}' is not registered. Available datasets: {sorted(DATASETS.keys())}"
+                )
+            prepare(self.dataset)
 
         # Ensure model assets exist
         if self.base_model:
